@@ -48,6 +48,11 @@ def validate(text):
         raise ValueError("entry must be exactly one line (no newline characters)")
     if text != text.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
+    if "  " in text:
+        raise ValueError("entry must not contain double spaces")
+    for punct in ",.;:!?":
+        if f" {punct}" in text:
+            raise ValueError(f"entry must not have a space before {punct!r}")
     for ch in text:
         code = ord(ch)
         if ch in INVISIBLE:
@@ -145,6 +150,10 @@ def self_test():
         "non-ASCII letter": "caf\u00e9",
         "leading whitespace": " hello",
         "trailing whitespace": "hello ",
+        "double space": "free  tour",
+        "space before punctuation": "free tour .",
+        "curly quote": "\u201cfree tour\u201d",
+        "em dash": "free tour \u2014 really",
     }
     for name, variant in broken.items():
         try:
